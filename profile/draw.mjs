@@ -75,6 +75,21 @@ const ACTS = {
     const ends = [X - 1, ...big.map(b => b.x + b.w - .5)];
     return `${marks}${text}<path d="M${X - 1} ${Y + 24}H${n(ends[9])}${ends.map(x => `M${n(x)} ${Y + 24}v-9`).join('')}" fill="none" stroke="${t.line}" stroke-width="2"/><g fill="${t.ink}">${word}</g>`;
   },
+  // The name is the building, and what it is mirrored in is digital: the twin does what the building does and knows how warm it is.
+  ecotwin(s, t) {
+    const base = 68, axis = 75, flat = .88, l = letters('EcoTwin', X, base, SIZE, 700, -.8), mid = i => l[i].x + l[i].w / 2, home = 2, first = .95, last = 2.85;
+    const pass = l.map((_, i) => first + (mid(i) - mid(0)) / (mid(6) - mid(0)) * (last - first)), wave = (i, calm, high) => [[pass[i] - .24, calm, 'cubic-bezier(.3,0,.3,1)'], [pass[i], high, 'cubic-bezier(.5,0,.5,1)'], [pass[i] + .3, calm]];
+    const hop = l.map((_, i) => s.move(wave(i, at(), at(0, -9)))), warm = l.map((_, i) => s.move(wave(i, `fill:${t.ink}`, `fill:${MARK}`)));
+    const glow = l.map((_, i) => s.move(i === home ? [[.3, 'opacity:1'], [.5, 'opacity:0'], ...wave(i, 'opacity:0', 'opacity:1'), [3.6, 'opacity:0'], [3.85, 'opacity:1']] : wave(i, 'opacity:0', 'opacity:1')));
+    const real = l.map((a, i) => `<g class="${hop[i]}">${glyph(a, SIZE, ` class="${warm[i]}" fill="${t.ink}"`)}</g>`).join('');
+    const twin = l.map((a, i) => `<g class="${hop[i]}">${glyph(a, SIZE, ` fill="${t.text}"`)}${glyph(a, SIZE, ` class="${glow[i]}" opacity="${i === home ? 1 : 0}" fill="${MARK}"`)}</g>`).join('');
+    const x = i => at(mid(i) - mid(home)), tag = s.move([[.3, x(home), INOUT], [.8, x(0), 'linear'], [first, x(0), 'linear'], [last, x(6), 'linear'], [3.1, x(6), INOUT], [3.8, x(home)]]);
+    const heat = [[0, 22], [.6, 19], ...[20, 21, 22, 23, 24].map((c, i) => [pass[i + 1] - .12, c]), [3.3, 23], [3.5, 22]];
+    const digits = [...new Set(heat.map(([, c]) => c))].map(c => { const steps = heat.map(([when, now]) => [when, `opacity:${now === c ? 1 : 0}`, STEP]).filter((q, k, all) => !k || q[1] !== all[k - 1][1]);
+      return `<text class="${s.move(steps)}" opacity="${c === 22 ? 1 : 0}" x="${n(mid(home) + 1)}" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="${DARK}">${c}°</text>`; }).join('');
+    return `<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/></pattern><linearGradient id="fade" x2="0" y2="1"><stop offset=".1" stop-opacity="0"/><stop offset=".75" stop-opacity=".62"/></linearGradient><mask id="digital" maskUnits="userSpaceOnUse" x="0" y="${axis}" width="${W}" height="80"><rect y="${axis}" width="${W}" height="80" fill="url(#dots)"/><rect y="${axis}" width="${W}" height="80" fill="url(#fade)"/></mask></defs>
+<g fill="${t.ink}">${real}</g><g mask="url(#digital)"><g transform="translate(0 ${n(axis * (1 + flat))}) scale(1 -${flat})">${twin}</g></g><g class="${tag}"><rect x="${n(mid(home) - 19)}" y="145" width="38" height="21" rx="4" fill="${MARK}"/>${digits}</g>`;
+  },
   // A page you can play with: the pointer runs through the letters and they give way.
   website(s, t) {
     const rows = [letters('berykay', X, 66), letters('.github.io', X, 144)], home = [392, 128], path = [[0, ...home], [.35, 372, 118], [1.35, 6, 122], [1.75, 4, 52], [2.65, 330, 46], [3.3, ...home]];
