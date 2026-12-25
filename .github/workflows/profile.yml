@@ -1,0 +1,30 @@
+name: profile
+# Once a day, and whenever something in profile/ changes: draw my projects, save them if they changed.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  push:
+    paths: ["profile/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: profile
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Draw
+        run: node profile/update.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Save
+        run: |
+          git add README.md profile
+          # GitHub stops the daily run of a repository that stays silent for 60 days, so after 45 days it says something
+          if git diff --cached --quiet && [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -lt 3888000 ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update my projects" --allow-empty
+          git push -q || { git pull -q --rebase && git push -q; }
