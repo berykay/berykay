@@ -1,5 +1,5 @@
 [
-  { "key": "juno", "name": "Juno", "text": "iPhone app that finds subscriptions in your mail", "tool": "Swift", "link": "https://berykay.github.io/juno/" },
+  { "key": "irida", "name": "Irida", "text": "iPhone app that finds subscriptions in your mail", "tool": "Swift", "link": "https://berykay.github.io/irida/" },
   { "key": "ecotwin", "name": "EcoTwin", "note": "Team project", "text": "Digital twin that heats, cools and airs a building", "tool": "Python", "link": "https://berykay.github.io/EcoTwin/" },
   { "key": "janus", "name": "Janus", "text": "Reads number plates and opens the car park gate", "tool": "Go" },
   { "key": "astris", "name": "Astris", "text": "One memory for all my AI agents", "tool": "Python" },

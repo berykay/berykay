@@ -34,16 +34,16 @@ const ACTS = {
     return `<clipPath id="road"><rect y="50" width="${W}" height="120"/></clipPath><g fill="${t.ink}">${l.slice(0, 3).map(a => glyph(a)).join('')}<g class="${gate}">${l.slice(3).map(a => glyph(a)).join('')}</g></g>
 <g clip-path="url(#road)"><g class="${car}"><rect x="${n(u + 9)}" y="130" width="${w}" height="34" rx="5" fill="${MARK}"/><rect x="${n(u + 12)}" y="133" width="${w - 6}" height="28" rx="3" fill="none" stroke="${DARK}" stroke-width="1.5"/><text x="${n(u + 9 + w / 2)}" y="154.500" text-anchor="middle" font-size="21" font-weight="700" fill="${DARK}">16 ABC 123</text><rect class="${scan}" opacity="0" x="${n(u + 9)}" y="127" width="6" height="40" rx="3" fill="#fff" stroke="${DARK}"/></g></g>`;
   },
-  // The o leaves the name, runs over the mail like a lens and marks the subscriptions.
-  juno(s, t) {
-    const l = letters('Juno', X, Y), o = l[3], x = 212, first = 52, gap = 19.5, cx = o.x + o.w / 2, cy = Y - 21;
+  // The d leaves the name, runs over the mail like a lens and marks the subscriptions.
+  irida(s, t) {
+    const l = letters('Irida', X, Y), o = l[3], x = 212, first = 52, gap = 19.5, cx = o.x + o.w / 2, cy = Y - 21;
     const mail = [['Your parcel is on its way'], ['Cinema Club, $15.99 a month', 1.0], ['Are we still on for Friday?'], ['Cloud Storage, $2.99 a month', 2.3], ['Photos from the weekend']];
     const y = i => first + i * gap, ends = mail.map(([m]) => x + wide(m, 13, 500)), to = (a, i) => at(a - cx, y(i) - 4.500 - cy);
     const ring = s.move([[.25, at(), INOUT], [.95, to(x, 1), 'linear'], [1.75, to(ends[1], 1), INOUT], [2.25, to(x, 3), 'linear'], [3.05, to(ends[3], 3), INOUT], [3.9, at()]]);
     return `${mail.map(([m, when], i) => { if (!when) return small(m, x, y(i), t.soft);
       const bar = s.move([[0, 'transform:scaleX(1)', 'ease-in'], [.25, 'transform:scaleX(0)', 'linear'], [when, 'transform:scaleX(0)', 'linear'], [when + .8, 'transform:scaleX(1)']]), ink = s.move([[.05, `fill:${DARK}`], [.2, `fill:${t.soft}`], [when + .2, `fill:${t.soft}`], [when + .5, `fill:${DARK}`]]);
       return `<g transform="translate(${x - 5} ${y(i) - 13})"><rect class="${bar}" width="${n(ends[i] - x + 10)}" height="18" rx="3" fill="${MARK}"/></g>${small(m, x, y(i), DARK, ` class="${ink}"`)}`; }).join('')}
-<g fill="${t.ink}">${l.slice(0, 3).map(a => glyph(a)).join('')}<g class="${ring}">${glyph(o)}</g></g>`;
+<g fill="${t.ink}">${l.filter(a => a !== o).map(a => glyph(a)).join('')}<g class="${ring}">${glyph(o)}</g></g>`;
   },
   // One agent starts the name, another one knows how it goes on.
   astris(s, t) {
