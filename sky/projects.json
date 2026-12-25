@@ -1,0 +1,35 @@
+{
+  "juno": {
+    "name": "Juno",
+    "text": "finds your subscriptions in your mail",
+    "tool": "Swift",
+    "link": "https://berykay.github.io/juno/"
+  },
+  "janus": {
+    "name": "Janus",
+    "text": "reads plates, opens the gate",
+    "tool": "Go"
+  },
+  "astris": {
+    "name": "Astris",
+    "text": "one memory for all my AI agents",
+    "tool": "Python"
+  },
+  "ecsp": {
+    "name": "ECSP",
+    "text": "ranks CVs, shows why",
+    "tool": "Java"
+  },
+  "website": {
+    "name": "Website",
+    "text": "who I am, in motion",
+    "tool": "WebGL"
+  },
+  "greendeks": {
+    "name": "Greendeks",
+    "text": "reads documents, fills in ESG forms",
+    "tool": "Python",
+    "link": "https://youtu.be/B4fGgqjdkE4",
+    "date": "2026-01-19"
+  }
+}
