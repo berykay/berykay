@@ -3,5 +3,5 @@
 <text x="212" y="52" font-size="13" font-weight="500" fill="#818b98">Your parcel is on its way</text><g transform="translate(207 58.5)"><rect class="m1" width="187.54" height="18" rx="3" fill="#ffd21f"/></g><text x="212" y="71.5" font-size="13" font-weight="500" fill="#1f2328" class="m2">Cinema Club, $15.99 a month</text><text x="212" y="91" font-size="13" font-weight="500" fill="#818b98">Are we still on for Friday?</text><g transform="translate(207 97.5)"><rect class="m3" width="190.74" height="18" rx="3" fill="#ffd21f"/></g><text x="212" y="110.5" font-size="13" font-weight="500" fill="#1f2328" class="m4">Cloud Storage, $2.99 a month</text><text x="212" y="130" font-size="13" font-weight="500" fill="#818b98">Photos from the weekend</text>
 <g fill="#1f2328"><text x="14" y="112" font-size="76" font-weight="700">J</text><text x="43.11" y="112" font-size="76" font-weight="700">u</text><text x="87.26" y="112" font-size="76" font-weight="700">n</text><g class="m0"><text x="132.03" y="112" font-size="76" font-weight="700">o</text></g></g>
 <text x="14" y="190" font-size="16" font-weight="500" fill="#1f2328">iPhone app that finds subscriptions in your mail</text>
-<text x="14" y="212" font-size="14" fill="#59636e">Swift<tspan dx="5" fill="#1f2328">↗</tspan></text>
+<text x="14" y="212" font-size="14" fill="#59636e">Swift</text>
 </svg>
