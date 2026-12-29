@@ -5,7 +5,7 @@ const near = f => new URL(f, import.meta.url), WIDTHS = JSON.parse(readFileSync(
 const TYPE = readFileSync(near('instrument-sans.woff2')).toString('base64'); // Instrument Sans, SIL Open Font License
 const FONT = `Instrument,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif`;
 const W = 423, H = 252, X = 14, Y = 112, SIZE = 76, ROOM = W - X - 12, TURN = 2.3;
-const THEMES = { night: { ink: '#f0f6fc', text: '#9198a1', soft: '#7d8590', line: '#3d444d', back: '#0d1117' }, day: { ink: '#1f2328', text: '#59636e', soft: '#818b98', line: '#c8d1da', back: '#ffffff' } };
+const THEMES = { night: { ink: '#f0f6fc', text: '#9198a1', soft: '#7d8590', line: '#3d444d', back: '#0d1117', fold: '#21262d', page: '#f0f6fc' }, day: { ink: '#1f2328', text: '#59636e', soft: '#818b98', line: '#c8d1da', back: '#ffffff', fold: '#eaeef2', page: '#ffffff' } };
 const MARK = '#ffd21f', DARK = '#1f2328';
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), n = x => +x.toFixed(2);
 const wide = (s, size, weight = 700, track = 0) => [...s].reduce((sum, c) => sum + (WIDTHS[weight][c] ?? 1000) / 1000 * size + track, 0);
@@ -25,25 +25,33 @@ function stage(start, cycle) {
 const at = (x = 0, y = 0, more = '') => `transform:translate(${n(x)}px,${n(y)}px)${more}`;
 
 const ACTS = {
-  // The gate reads the plate, slides open and lets the car through.
+  // The name is the arm of the barrier: it reads the plate, swings up in one piece and lets the car drive under it.
   janus(s, t) {
-    const l = letters('Janus', X, Y), u = l[3].x, w = 152;
-    const gate = s.move([[1.3, at(), INOUT], [1.95, at(w + 22), 'linear'], [2.9, at(w + 22), INOUT], [3.5, at()]]);
-    const car = s.move([[1.7, at(), INOUT], [2.75, at(0, -124), STEP], [2.8, at(-330, 0), 'linear'], [3.5, at(-330, 0), OUT], [4.3, at()]]);
+    const l = letters('Janus', X, Y), w = 152, mid = 150, road = 147, turn = a => `transform:rotate(${a}deg)`, car = (x, y, k, more = '') => `transform:translate(${x}px,${y}px) scale(${k})${more}`;
+    const arm = s.move([[1.3, turn(0), 'cubic-bezier(.5,0,.2,1)'], [1.95, turn(-24), 'linear'], [2.95, turn(-24), 'cubic-bezier(.6,0,.4,1)'], [3.5, turn(0), OUT], [3.62, turn(-1.6), 'ease-in'], [3.75, turn(0)]]);
+    const drive = s.move([[1.75, car(0, 0, 1, ';opacity:1'), 'cubic-bezier(.5,0,.6,1)'], [2.6, car(14, -50, .4, ';opacity:1'), 'linear'], [2.85, car(16, -56, .32, ';opacity:0'), STEP], [2.9, car(-330, 0, 1, ';opacity:1'), 'linear'], [3.6, car(-330, 0, 1, ';opacity:1'), OUT], [4.4, car(0, 0, 1, ';opacity:1')]]);
     const scan = s.move([[.2, at() + ';opacity:0', STEP], [.21, at() + ';opacity:.85', 'cubic-bezier(.5,0,.5,1)'], [1.1, at(w - 6) + ';opacity:.85', STEP], [1.11, at() + ';opacity:0']]);
-    return `<clipPath id="road"><rect y="50" width="${W}" height="120"/></clipPath><g fill="${t.ink}">${l.slice(0, 3).map(a => glyph(a)).join('')}<g class="${gate}">${l.slice(3).map(a => glyph(a)).join('')}</g></g>
-<g clip-path="url(#road)"><g class="${car}"><rect x="${n(u + 9)}" y="130" width="${w}" height="34" rx="5" fill="${MARK}"/><rect x="${n(u + 12)}" y="133" width="${w - 6}" height="28" rx="3" fill="none" stroke="${DARK}" stroke-width="1.5"/><text x="${n(u + 9 + w / 2)}" y="154.500" text-anchor="middle" font-size="21" font-weight="700" fill="${DARK}">16 ABC 123</text><rect class="${scan}" opacity="0" x="${n(u + 9)}" y="127" width="6" height="40" rx="3" fill="#fff" stroke="${DARK}"/></g></g>`;
+    return `<g transform="translate(${mid} ${road})"><g class="${drive}"><rect x="${-w / 2}" y="-17" width="${w}" height="34" rx="5" fill="${MARK}"/><rect x="${3 - w / 2}" y="-14" width="${w - 6}" height="28" rx="3" fill="none" stroke="${DARK}" stroke-width="1.5"/><text y="7.500" text-anchor="middle" font-size="21" font-weight="700" fill="${DARK}">16 ABC 123</text><rect class="${scan}" opacity="0" x="${-w / 2}" y="-20" width="6" height="40" rx="3" fill="#fff" stroke="${DARK}"/></g></g>
+<g transform="translate(${X} ${Y})"><g class="${arm}" fill="${t.ink}">${l.map(a => glyph({ ...a, x: a.x - X, y: 0 })).join('')}</g></g>`;
   },
-  // The d leaves the name, runs over the mail like a lens and marks the subscriptions.
+  // The dot of the i opens the envelope, goes down the mail in it and marks the subscriptions.
   irida(s, t) {
-    const l = letters('Irida', X, Y), o = l[3], x = 212, first = 52, gap = 19.5, cx = o.x + o.w / 2, cy = Y - 21;
-    const mail = [['Your parcel is on its way'], ['Cinema Club, $15.99 a month', 1.0], ['Are we still on for Friday?'], ['Cloud Storage, $2.99 a month', 2.3], ['Photos from the weekend']];
-    const y = i => first + i * gap, ends = mail.map(([m]) => x + wide(m, 13, 500)), to = (a, i) => at(a - cx, y(i) - 4.500 - cy);
-    const ring = s.move([[.25, at(), INOUT], [.95, to(x, 1), 'linear'], [1.75, to(ends[1], 1), INOUT], [2.25, to(x, 3), 'linear'], [3.05, to(ends[3], 3), INOUT], [3.9, at()]]);
-    return `${mail.map(([m, when], i) => { if (!when) return small(m, x, y(i), t.soft);
-      const bar = s.move([[0, 'transform:scaleX(1)', 'ease-in'], [.25, 'transform:scaleX(0)', 'linear'], [when, 'transform:scaleX(0)', 'linear'], [when + .8, 'transform:scaleX(1)']]), ink = s.move([[.05, `fill:${DARK}`], [.2, `fill:${t.soft}`], [when + .2, `fill:${t.soft}`], [when + .5, `fill:${DARK}`]]);
-      return `<g transform="translate(${x - 5} ${y(i) - 13})"><rect class="${bar}" width="${n(ends[i] - x + 10)}" height="18" rx="3" fill="${MARK}"/></g>${small(m, x, y(i), DARK, ` class="${ink}"`)}`; }).join('')}
-<g fill="${t.ink}">${l.filter(a => a !== o).map(a => glyph(a)).join('')}<g class="${ring}">${glyph(o)}</g></g>`;
+    const l = letters('Irida', X, Y), i = l[2], cx = i.x + i.w / 2, cy = Y - 51.5, split = Y - 43;
+    const L = 218, R = 404, M = (L + R) / 2, top = 78, end = 160, tip = 122, x = L + 33, first = 25, gap = 20, inside = 76;
+    const mail = [['Cinema Club, $15.99', 2.0], ['See you on Friday?'], ['Cloud Storage, $2.99', 2.85]];
+    const y = k => first + k * gap, ends = mail.map(([m]) => x + wide(m, 13, 500)), out = L + 19, dotAt = (py, k = .62) => `transform:translate(0px,${n(py - cy)}px) scale(${k});fill:${MARK}`, row = k => dotAt(y(k) - 4.500), over = dotAt(cy - 20, .8), home = `transform:translate(0px,0px) scale(1);fill:${t.ink}`;
+    const page = s.move([[.15, at(), 'cubic-bezier(.5,0,.7,.4)'], [.5, at(0, inside), 'linear'], [1.4, at(0, inside), OUT], [1.9, at()]]);
+    const behind = s.move([[.5, 'transform:scaleY(1)', 'ease-in'], [.62, 'transform:scaleY(0)', 'linear'], [1.33, 'transform:scaleY(0)', 'ease-out'], [1.45, 'transform:scaleY(1)']]);
+    const front = s.move([[.62, 'transform:scaleY(0)', 'ease-out'], [.75, 'transform:scaleY(1)', 'linear'], [1.2, 'transform:scaleY(1)', 'ease-in'], [1.33, 'transform:scaleY(0)']]);
+    const across = s.move([[.5, at(), INOUT], [1.0, at(M - cx), 'linear'], [1.2, at(M - cx), INOUT], [1.7, at(out - cx), 'linear'], [3.4, at(out - cx), INOUT], [3.95, at()]]); // over the letters, not through them
+    const dot = s.move([[.35, home, OUT], [.6, over, 'cubic-bezier(.6,0,.8,.6)'], [1.0, dotAt(tip - 4, .9), 'linear'], [1.2, dotAt(tip - 4, .9), OUT], [1.7, row(0), 'linear'], [2.4, row(0), INOUT], [2.55, row(1), 'linear'], [2.7, row(1), INOUT], [2.85, row(2), 'linear'], [3.3, row(2), INOUT], [3.65, over, 'linear'], [3.9, over, 'ease-in'], [4.1, home]]);
+    const flap = `M${-(R - L) / 2} 0L0 `, edge = `stroke="${t.soft}" stroke-width="1.500" stroke-linejoin="round"`;
+    const lines = mail.map(([m, when], k) => `${when ? `<g transform="translate(${x - 5} ${y(k) - 13})"><rect class="${s.move([[.5, 'transform:scaleX(1)', STEP], [.51, 'transform:scaleX(0)', 'linear'], [when, 'transform:scaleX(0)', OUT], [when + .4, 'transform:scaleX(1)']])}" width="${n(ends[k] - x + 10)}" height="18" rx="3" fill="${MARK}"/></g>` : ''}${small(m, x, y(k), DARK)}`).join('');
+    return `<clipPath id="stem"><rect y="${n(split)}" width="${W}" height="80"/></clipPath><clipPath id="point"><rect y="0" width="${W}" height="${n(split)}"/></clipPath><clipPath id="inside"><rect y="-14" width="${W}" height="${end + 11}"/></clipPath>
+<g ${edge}><g transform="translate(${M} ${top})"><path class="${behind}" d="${flap}${top - tip}L${(R - L) / 2} 0z" fill="${t.fold}"/></g><path d="M${L} ${top}H${R}V${end - 4}H${L}z" fill="${t.fold}"/></g>
+<g clip-path="url(#inside)"><g class="${page}"><rect x="${L + 8}" y="4" width="${R - L - 16}" height="130" rx="3" fill="${t.page}" ${edge}/>${lines}</g></g>
+<g ${edge} fill="${t.fold}"><path d="M${L} ${top}L${M} ${tip - 10}L${R} ${top}V${end - 5}a5 5 0 0 1 -5 5H${L + 5}a5 5 0 0 1 -5 -5z"/><g transform="translate(${M} ${top})"><path class="${front}" transform="scale(1 0)" d="${flap}${tip - top}L${(R - L) / 2} 0z"/></g></g>
+<g fill="${t.ink}">${l.filter(a => a !== i).map(a => glyph(a)).join('')}<g clip-path="url(#stem)">${glyph(i)}</g></g><g transform="translate(${n(cx)} ${n(cy)})"><g class="${across}"><g class="${dot}" fill="${t.ink}"><g transform="translate(${n(-cx)} ${n(-cy)})"><g clip-path="url(#point)">${glyph(i)}</g></g></g></g></g>`;
   },
   // One agent starts the name, another one knows how it goes on.
   astris(s, t) {
